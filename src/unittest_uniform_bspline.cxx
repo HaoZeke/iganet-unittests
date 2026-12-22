@@ -2351,6 +2351,25 @@ TEST_F(BSplineTest, UniformBSpline_arithmetic_operators_keep_operands) {
   expect(a * std::array<real_t, 3>{2.0_r, 3.0_r, 4.0_r}, {2.0, 6.0, 12.0});
   expect(a / 2.0_r, {0.5, 1.0, 1.5});
   expect(a / std::array<real_t, 3>{2.0_r, 4.0_r, 8.0_r}, {0.5, 0.5, 0.375});
+TEST_F(BSplineTest, UniformBSpline_curl_parDim3_geoDim3) {
+  iganet::UniformBSpline<real_t, 3, 1, 1, 1> bspline(
+      {3, 3, 3}, iganet::init::greville, options);
+  // u = (2y + 3z, 5x + 7z, 11x + 13y)  =>  curl u = (13-7, 3-11, 5-2)
+  bspline.transform([](const std::array<real_t, 3> xi) {
+    return std::array<real_t, 3>{2.0_r * xi[1] + 3.0_r * xi[2],
+                                 5.0_r * xi[0] + 7.0_r * xi[2],
+                                 11.0_r * xi[0] + 13.0_r * xi[1]};
+  });
+  auto xi = iganet::utils::to_tensorArray(options, {0.1_r, 0.3_r, 0.7_r},
+                                          {0.2_r, 0.6_r, 0.9_r},
+                                          {0.8_r, 0.4_r, 0.3_r});
+  auto curl = bspline.curl(xi);
+  EXPECT_TRUE(
+      torch::allclose(*curl[0], torch::full_like(xi[0], 6.0), 1e-4, 1e-5));
+  EXPECT_TRUE(
+      torch::allclose(*curl[1], torch::full_like(xi[0], -8.0), 1e-4, 1e-5));
+  EXPECT_TRUE(
+      torch::allclose(*curl[2], torch::full_like(xi[0], 3.0), 1e-4, 1e-5));
 }
 
 int main(int argc, char **argv) {
