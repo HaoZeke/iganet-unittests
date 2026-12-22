@@ -2351,6 +2351,8 @@ TEST_F(BSplineTest, UniformBSpline_arithmetic_operators_keep_operands) {
   expect(a * std::array<real_t, 3>{2.0_r, 3.0_r, 4.0_r}, {2.0, 6.0, 12.0});
   expect(a / 2.0_r, {0.5, 1.0, 1.5});
   expect(a / std::array<real_t, 3>{2.0_r, 4.0_r, 8.0_r}, {0.5, 0.5, 0.375});
+}
+
 TEST_F(BSplineTest, UniformBSpline_curl_parDim3_geoDim3) {
   iganet::UniformBSpline<real_t, 3, 1, 1, 1> bspline(
       {3, 3, 3}, iganet::init::greville, options);
